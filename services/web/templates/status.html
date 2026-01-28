@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Podsync Status</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        h1 { text-align: center; color: #333; }
+        .feed-list { list-style: none; padding: 0; }
+        .feed-item { background-color: #f9f9f9; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 20px; padding: 15px; }
+        .feed-title { color: #555; font-size: 1.5em; margin-bottom: 10px; }
+        .feed-meta { font-size: 0.9em; color: #777; margin-bottom: 10px; }
+        .episode-list { list-style: none; padding-left: 20px; margin-top: 10px; }
+        .episode-item { border-bottom: 1px dashed #eee; padding: 8px 0; }
+        .episode-item:last-child { border-bottom: none; }
+        .status-ok { color: green; }
+        .status-error { color: red; }
+        .status-na { color: orange; }
+    </style>
+</head>
+<body>
+    <h1>Podsync Feeds Status</h1>
+    {{if .Feeds}}
+    <ul class="feed-list">
+        {{range .Feeds}}
+        <li class="feed-item">
+            <h2 class="feed-title">{{.Title}}</h2>
+            <p class="feed-meta">
+                Overall Status:
+                {{$isError := false}}
+                {{range .Episodes}}
+                    {{if eq .Status "error"}}
+                        {{$isError = true}}
+                    {{end}}
+                {{end}}
+                {{if $isError}}
+                    <span class="status-error">Error</span>
+                {{else}}
+                    <span class="status-ok">OK</span>
+                {{end}}
+                <br>
+                Last Update: {{if not .UpdatedAt.IsZero}}{{.UpdatedAt.Format "2006-01-02 15:04:05"}}{{else}}Never{{end}}
+            </p>
+            <h3>Episodes:</h3>
+            {{if .Episodes}}
+            <ul class="episode-list">
+                {{range .Episodes}}
+                <li class="episode-item">
+                    {{.Title}} -
+                    {{if eq .Status "error"}}
+                        <span class="status-error">{{.Status}}</span>
+                    {{else if eq .Status "downloaded"}}
+                        <span class="status-ok">{{.Status}}</span>
+                    {{else}}
+                        <span class="status-na">{{.Status}}</span> {{/* Covers "new" and any other statuses */}}
+                    {{end}}
+                </li>
+                {{end}}
+            </ul>
+            {{else}}
+            <p>No episodes found for this feed.</p>
+            {{end}}
+        </li>
+        {{end}}
+    </ul>
+    {{else}}
+    <p>No feeds found.</p>
+    {{end}}
+</body>
+</html>
